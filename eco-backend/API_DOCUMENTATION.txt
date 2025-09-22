@@ -1,0 +1,305 @@
+ECO-CART+ BACKEND API DOCUMENTATION
+=====================================
+
+Base URL: http://localhost:5000
+
+AUTHENTICATION
+==============
+Protected routes require JWT token in Authorization header:
+Authorization: Bearer <your-jwt-token>
+
+1. USER REGISTRATION
+====================
+POST /user/register
+Content-Type: application/json
+
+Request Body:
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+Response (201):
+{
+  "message": "User registered successfully",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "64f8a1b2c3d4e5f6a7b8c9d0",
+    "username": "testuser",
+    "email": "test@example.com",
+    "ecoPoints": 0,
+    "badgeLevel": "Bronze",
+    "totalCO2Saved": 0
+  }
+}
+
+2. USER LOGIN
+=============
+POST /user/login
+Content-Type: application/json
+
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+Response (200):
+{
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "64f8a1b2c3d4e5f6a7b8c9d0",
+    "username": "testuser",
+    "email": "test@example.com",
+    "ecoPoints": 0,
+    "badgeLevel": "Bronze",
+    "totalCO2Saved": 0
+  }
+}
+
+3. GET ALL PRODUCTS
+===================
+GET /products
+No authentication required
+
+Response (200):
+[
+  {
+    "id": "p01",
+    "name": "Organic Cotton T-Shirt",
+    "price": 19.99,
+    "ecoScore": 85,
+    "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
+    "category": "Clothing",
+    "co2Saved": 2.8,
+    "recyclable": true,
+    "organic": true
+  },
+  {
+    "id": "p02",
+    "name": "Bamboo Toothbrush",
+    "price": 3.49,
+    "ecoScore": 92,
+    "image": "https://images.unsplash.com/photo-1559591935-c6cc6b63d7b1?w=400",
+    "category": "Personal Care",
+    "co2Saved": 1.5,
+    "recyclable": true,
+    "organic": true
+  }
+  // ... 8 more products
+]
+
+4. GET PRODUCT BY ID
+====================
+GET /products/p01
+No authentication required
+
+Response (200):
+{
+  "id": "p01",
+  "name": "Organic Cotton T-Shirt",
+  "price": 19.99,
+  "ecoScore": 85,
+  "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
+  "category": "Clothing",
+  "co2Saved": 2.8,
+  "recyclable": true,
+  "organic": true
+}
+
+5. GET PRODUCT ECO-SCORE
+========================
+GET /products/p01/score
+No authentication required
+
+Response (200):
+{
+  "id": "p01",
+  "ecoScore": 85
+}
+
+6. GET PRODUCT AI SUMMARY
+=========================
+GET /products/p01/summary
+No authentication required
+
+Response (200):
+{
+  "id": "p01",
+  "summary": "Organic Cotton T-Shirt is an eco-friendly clothing product that saves 2.8kg of CO₂. Fully recyclable."
+}
+
+7. ADD ITEM TO CART
+===================
+POST /cart
+Authorization: Bearer <your-jwt-token>
+Content-Type: application/json
+
+Request Body:
+{
+  "productId": "p01",
+  "quantity": 2
+}
+
+Response (200):
+{
+  "message": "Item added to cart",
+  "cart": {
+    "_id": "64f8a1b2c3d4e5f6a7b8c9d1",
+    "user": "64f8a1b2c3d4e5f6a7b8c9d0",
+    "items": [
+      {
+        "productId": "p01",
+        "quantity": 2
+      }
+    ]
+  }
+}
+
+8. GET USER CART
+================
+GET /cart
+Authorization: Bearer <your-jwt-token>
+
+Response (200):
+{
+  "items": [
+    {
+      "productId": "p01",
+      "quantity": 2,
+      "product": {
+        "id": "p01",
+        "name": "Organic Cotton T-Shirt",
+        "price": 19.99,
+        "ecoScore": 85,
+        "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
+        "category": "Clothing",
+        "co2Saved": 2.8,
+        "recyclable": true,
+        "organic": true
+      },
+      "impact": 5.6
+    }
+  ],
+  "totalImpact": 5.6
+}
+
+9. GET CART ENVIRONMENTAL IMPACT
+================================
+GET /cart/impact
+Authorization: Bearer <your-jwt-token>
+
+Response (200):
+{
+  "totalImpact": 5.6,
+  "ecoScore": 85,
+  "itemCount": 2
+}
+
+10. GET USER PROFILE
+====================
+GET /user/profile
+Authorization: Bearer <your-jwt-token>
+
+Response (200):
+{
+  "user": {
+    "id": "64f8a1b2c3d4e5f6a7b8c9d0",
+    "username": "testuser",
+    "email": "test@example.com",
+    "ecoPoints": 150,
+    "badgeLevel": "Bronze",
+    "totalCO2Saved": 5.2
+  }
+}
+
+11. UPDATE USER ECO STATS
+=========================
+PUT /user/profile/eco-stats
+Authorization: Bearer <your-jwt-token>
+Content-Type: application/json
+
+Request Body:
+{
+  "ecoPoints": 200,
+  "totalCO2Saved": 7.5
+}
+
+Response (200):
+{
+  "message": "Eco stats updated",
+  "user": {
+    "id": "64f8a1b2c3d4e5f6a7b8c9d0",
+    "username": "testuser",
+    "ecoPoints": 200,
+    "badgeLevel": "Bronze",
+    "totalCO2Saved": 7.5
+  }
+}
+
+POSTMAN TESTING GUIDE
+=====================
+
+1. SETUP ENVIRONMENT VARIABLES IN POSTMAN:
+   - Create a new environment
+   - Add variable: baseUrl = http://localhost:5000
+   - Add variable: token = (will be set after login)
+
+2. TESTING SEQUENCE:
+   a) Register a new user (POST /user/register)
+   b) Copy the token from response
+   c) Set the token variable in Postman environment
+   d) Test protected routes with Authorization header
+
+3. AUTHORIZATION HEADER FORMAT:
+   Key: Authorization
+   Value: Bearer {{token}}
+
+4. SAMPLE POSTMAN COLLECTION:
+   Create a new collection with these requests:
+
+   - Register User (POST)
+   - Login User (POST)
+   - Get All Products (GET)
+   - Get Product by ID (GET)
+   - Get Product Eco Score (GET)
+   - Get Product AI Summary (GET)
+   - Add to Cart (POST) - Protected
+   - Get Cart (GET) - Protected
+   - Get Cart Impact (GET) - Protected
+   - Get User Profile (GET) - Protected
+   - Update Eco Stats (PUT) - Protected
+
+5. ERROR RESPONSES:
+   - 400: Bad Request (validation errors)
+   - 401: Unauthorized (invalid/missing token)
+   - 404: Not Found (product/user not found)
+   - 500: Internal Server Error
+
+6. PRODUCT IDs FOR TESTING:
+   p01 - Organic Cotton T-Shirt (Clothing)
+   p02 - Bamboo Toothbrush (Personal Care)
+   p03 - Reusable Water Bottle (Kitchen)
+   p04 - Solar Powered Charger (Electronics)
+   p05 - Recycled Paper Notebook (Office)
+   p06 - LED Light Bulb (Home)
+   p07 - Compostable Trash Bags (Home)
+   p08 - Eco-Friendly Detergent (Cleaning)
+   p09 - Stainless Steel Straw Set (Kitchen)
+   p10 - Plant-Based Food Wrap (Kitchen)
+
+NOTES:
+- All protected routes require valid JWT token
+- Token expires after 24 hours
+- User data is isolated (users can only access their own data)
+- Eco-scores range from 0-100
+- AI summaries use Gemini AI if API key is provided, otherwise use mock summaries
+- Product fields: id, name, price, ecoScore, image, category, co2Saved, recyclable, organic 
+
+
+block chain password:  eco-cart-system-Walmart2025
+
+scret-key:  hard social cover rebel hub exchange manage lizard stock feel fade wonder
+image.png
